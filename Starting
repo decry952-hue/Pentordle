@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wordle Clone</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 50px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(5, 60px);
+      gap: 5px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .cell {
+      width: 60px;
+      height: 60px;
+      border: 2px solid #ccc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .correct { background-color: green; color: white; }
+    .present { background-color: gold; color: white; }
+    .absent { background-color: #ccc; color: white; }
+
+    input {
+      font-size: 18px;
+      padding: 5px;
+      width: 120px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 5px 10px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Wordle Clone</h1>
+  <div id="grid"></div>
+  <input type="text" id="guessInput" maxlength="5" autofocus>
+  <button id="submitGuess">Submit</button>
+
+  <script>
+    const words = ["APPLE", "BERRY", "MANGO", "PEACH", "GRAPE", "LEMON", "CHERRY", "PLUMS", "PEARS", "MELON"];
+    const answer = words[Math.floor(Math.random() * words.length)];
+    let currentRow = 0;
+
+    const grid = document.getElementById("grid");
+
+    function createGrid() {
+      for (let i = 0; i < 30; i++) { // 5 letters x 6 guesses
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        grid.appendChild(cell);
+      }
+    }
+
+    createGrid();
+
+    function checkGuess() {
+      const guessInput = document.getElementById("guessInput");
+      const guess = guessInput.value.toUpperCase();
+
+      if (guess.length !== 5) {
+        alert("Enter a 5-letter word!");
+        return;
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const cell = grid.children[currentRow * 5 + i];
+        cell.textContent = guess[i];
+
+        if (guess[i] === answer[i]) cell.classList.add("correct");
+        else if (answer.includes(guess[i])) cell.classList.add("present");
+        else cell.classList.add("absent");
+      }
+
+      currentRow++;
+      guessInput.value = "";
+      guessInput.focus();
+
+      if (guess === answer) {
+        setTimeout(() => alert("You won!"), 100);
+      } else if (currentRow === 6) {
+        setTimeout(() => alert(`Game over! The word was ${answer}`), 100);
+      }
+    }
+
+    document.getElementById("submitGuess").addEventListener("click", checkGuess);
+
+    // Optional: submit guess by pressing Enter
+    document.getElementById("guessInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") checkGuess();
+    });
+  </script>
+</body>
+</html>
